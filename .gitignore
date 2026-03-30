@@ -1,0 +1,10 @@
+.obj
+.bin
+
+/obj
+
+/bin
+
+./bin
+
+./obj
