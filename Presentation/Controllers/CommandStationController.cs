@@ -1,11 +1,16 @@
 using Microsoft.AspNetCore.Mvc;
-using POS.API.Application.DTOs;
+using POS.API.Application.DTOs.Requests;
 using POS.API.Application.Interfaces;
 
 namespace POS.API.Presentation.Controllers;
 
+/// <summary>
+/// Endpoint INTERNO de administración. NO es parte del contrato público.
+/// Configuración de estaciones KDS (Cocina, Bar, etc.).
+/// </summary>
 [ApiController]
 [Route("api/[controller]")]
+[ApiExplorerSettings(IgnoreApi = true)]
 public class CommandStationController : ControllerBase
 {
     private readonly IPosAdminService _adminService;

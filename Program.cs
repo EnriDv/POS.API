@@ -17,8 +17,28 @@ builder.Services.AddDbContext<PosDbContext>(options =>
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
+// Admin Services
 builder.Services.AddScoped<IPosAdminService, PosAdminService>();
 builder.Services.AddScoped<ICommandService, CommandService>();
+
+// POS API Services (for public endpoints)
+builder.Services.AddScoped<IPosProductService, PosProductService>();
+builder.Services.AddScoped<IPosSettingsService, PosSettingsService>();
+builder.Services.AddScoped<IPosAccountService, PosAccountService>();
+builder.Services.AddScoped<IPosDashboardService, PosDashboardService>();
+
+// HttpClient for inter-API communication
+builder.Services.AddHttpClient();
+builder.Services.AddHttpClient("SalesAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["ServiceUrls:SalesAPI"] ?? "http://localhost:5002");
+    client.DefaultRequestHeaders.Add("Accept", "application/json");
+});
+builder.Services.AddHttpClient("InventoryAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["ServiceUrls:InventoryAPI"] ?? "http://localhost:5001");
+    client.DefaultRequestHeaders.Add("Accept", "application/json");
+});
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
@@ -47,7 +67,9 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseCors("AllowFrontend");
-app.UseAuthorization();
+// TODO: Add proper authentication (JWT/OAuth) before production
+// app.UseAuthentication();
+// app.UseAuthorization();
 app.MapControllers();
 
 app.Run();

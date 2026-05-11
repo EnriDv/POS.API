@@ -147,3 +147,4 @@ C:\Users\dikyd\source\repos\ISW-312\_buildcheck\POS.API-location-filter\POS.API.
 C:\Users\dikyd\source\repos\ISW-312\_buildcheck\POS.API-location-filter\POS.API.runtimeconfig.json
 C:\Users\dikyd\source\repos\ISW-312\_buildcheck\POS.API-location-filter\POS.API.dll
 C:\Users\dikyd\source\repos\ISW-312\_buildcheck\POS.API-location-filter\POS.API.pdb
+C:\Users\dikyd\source\repos\ISW-312\POS.API\obj\Debug\net10.0\POS.API.sourcelink.json

@@ -1,4 +1,5 @@
-using POS.API.Application.DTOs;
+using POS.API.Application.DTOs.Requests;
+using POS.API.Application.DTOs.Responses;
 using POS.API.Application.Interfaces;
 using POS.API.Domain.Entities;
 using Shared.Core.Exceptions;
@@ -14,16 +15,16 @@ public class PosAdminService : IPosAdminService
         _uow = uow;
     }
 
-    public async Task<List<CommandStationResponse>> GetStationsAsync(int companyId)
+    public async Task<List<CommandStationResponseDto>> GetStationsAsync(int companyId)
     {
         var stations = await _uow.CommandStations.GetAllAsync(s => s.CompanyId == companyId && s.Active);
-        return stations.Select(s => new CommandStationResponse
+        return stations.Select(s => new CommandStationResponseDto
         {
-            Id = s.Id, Code = s.Code, Name = s.Name, StationType = s.StationType, Description = s.Description, Active = s.Active
+            Id = s.Id, Code = s.Code, Name = s.Name, StationType = s.StationType, Description = s.Description, IsActive = s.Active, CreatedAt = s.CreatedAt
         }).ToList();
     }
 
-    public async Task<CommandStationResponse> CreateStationAsync(int companyId, CreateCommandStationRequest request)
+    public async Task<CommandStationResponseDto> CreateStationAsync(int companyId, CreateCommandStationRequest request)
     {
         var station = new CommandStation
         {
@@ -40,7 +41,7 @@ public class PosAdminService : IPosAdminService
         await _uow.CommandStations.AddAsync(station);
         await _uow.SaveAsync();
 
-        return new CommandStationResponse { Id = station.Id, Code = station.Code, Name = station.Name, StationType = station.StationType };
+        return new CommandStationResponseDto { Id = station.Id, Code = station.Code, Name = station.Name, StationType = station.StationType, IsActive = true, CreatedAt = station.CreatedAt };
     }
 
     public async Task UpdateStationAsync(int companyId, int stationId, CreateCommandStationRequest request)
@@ -70,21 +71,21 @@ public class PosAdminService : IPosAdminService
         await _uow.SaveAsync();
     }
 
-    public async Task<List<ProductStationResponse>> GetProductStationsAsync(int companyId)
+    public async Task<List<ProductStationResponseDto>> GetProductStationsAsync(int companyId)
     {
         var routings = await _uow.ProductStations.GetAllAsync(p => p.CompanyId == companyId && p.Active, "Product,Station");
-        return routings.Select(r => new ProductStationResponse
+        return routings.Select(r => new ProductStationResponseDto
         {
             Id = r.Id,
             ProductId = r.ProductId,
             ProductName = r.Product?.Name ?? "N/A",
             StationId = r.StationId,
             StationName = r.Station?.Name ?? "N/A",
-            Active = r.Active
+            CreatedAt = r.CreatedAt
         }).ToList();
     }
 
-    public async Task<ProductStationResponse> AssignProductToStationAsync(int companyId, CreateProductStationRequest request)
+    public async Task<ProductStationResponseDto> AssignProductToStationAsync(int companyId, CreateProductStationRequest request)
     {
         var mapping = new ProductStation
         {
@@ -99,7 +100,7 @@ public class PosAdminService : IPosAdminService
         await _uow.ProductStations.AddAsync(mapping);
         await _uow.SaveAsync();
 
-        return new ProductStationResponse { Id = mapping.Id, ProductId = mapping.ProductId, StationId = mapping.StationId, Active = true };
+        return new ProductStationResponseDto { Id = mapping.Id, ProductId = mapping.ProductId, StationId = mapping.StationId, CreatedAt = mapping.CreatedAt };
     }
 
     public async Task RemoveProductFromStationAsync(int companyId, int productStationId)

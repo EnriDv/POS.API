@@ -1,4 +1,5 @@
-using POS.API.Application.DTOs;
+using POS.API.Application.DTOs.Requests;
+using POS.API.Application.DTOs.Responses;
 using POS.API.Application.Interfaces;
 using POS.API.Domain.Entities;
 using Shared.Core.Exceptions;
@@ -36,7 +37,7 @@ public class CommandService : ICommandService
         _uow = uow;
     }
 
-    public async Task<CommandResponse> SendCommandAsync(int companyId, SendCommandRequest request)
+    public async Task<CommandResponseDto> SendCommandAsync(int companyId, SendCommandRequest request)
     {
         if (request.LocationId <= 0) throw new DomainException("LocationId inválido para enviar comanda.");
         if (request.TicketId <= 0) throw new DomainException("TicketId inválido para enviar comanda.");
@@ -116,22 +117,22 @@ public class CommandService : ICommandService
         await _uow.Commands.AddAsync(command);
         await _uow.SaveAsync();
 
-        return await GetCommandResponseAsync(companyId, command.Id);
+        return await GetCommandResponseDtoAsync(companyId, command.Id);
     }
 
-    public async Task<List<CommandResponse>> GetActiveCommandsAsync(int companyId, int stationId, int? locationId = null)
+    public async Task<List<CommandResponseDto>> GetActiveCommandsAsync(int companyId, int stationId, int? locationId = null)
     {
         var commands = await _uow.CommandQueries.GetActiveCommandsByStationAsync(companyId, stationId, locationId);
         return commands.Select(MapToResponse).ToList();
     }
 
-    public async Task<List<CommandResponse>> GetCommandHistoryAsync(int companyId, int locationId, int take = 100)
+    public async Task<List<CommandResponseDto>> GetCommandHistoryAsync(int companyId, int locationId, int take = 100)
     {
         var commands = await _uow.CommandQueries.GetCommandHistoryByLocationAsync(companyId, locationId, take);
         return commands.Select(MapToResponse).ToList();
     }
 
-    public async Task<CommandResponse> UpdateCommandStatusAsync(int companyId, int commandId, UpdateCommandStatusRequest request)
+    public async Task<CommandResponseDto> UpdateCommandStatusAsync(int companyId, int commandId, UpdateCommandStatusRequest request)
     {
         var command = await _uow.CommandQueries.GetCommandWithDetailsAsync(companyId, commandId);
         if (command == null) throw new NotFoundException("Comanda no encontrada.");
@@ -181,7 +182,7 @@ public class CommandService : ICommandService
         return MapToResponse(command);
     }
 
-    public async Task<CommandResponse> UpdateCommandItemStatusAsync(int companyId, int commandId, int itemId, UpdateCommandItemStatusRequest request)
+    public async Task<CommandResponseDto> UpdateCommandItemStatusAsync(int companyId, int commandId, int itemId, UpdateCommandItemStatusRequest request)
     {
         var command = await _uow.CommandQueries.GetCommandWithDetailsAsync(companyId, commandId);
         if (command == null) throw new NotFoundException("Comanda no encontrada.");
@@ -234,7 +235,7 @@ public class CommandService : ICommandService
         return MapToResponse(command);
     }
 
-    private async Task<CommandResponse> GetCommandResponseAsync(int companyId, int commandId)
+    private async Task<CommandResponseDto> GetCommandResponseDtoAsync(int companyId, int commandId)
     {
         var command = await _uow.CommandQueries.GetCommandWithDetailsAsync(companyId, commandId);
         return MapToResponse(command!);
@@ -309,9 +310,9 @@ public class CommandService : ICommandService
         };
     }
 
-    private static CommandResponse MapToResponse(Command c)
+    private static CommandResponseDto MapToResponse(Command c)
     {
-        return new CommandResponse
+        return new CommandResponseDto
         {
             Id = c.Id,
             TicketId = c.TicketId,
@@ -324,7 +325,7 @@ public class CommandService : ICommandService
             SentAt = c.SentAt,
             ReadyAt = c.ReadyAt,
             UpdatedAt = c.UpdatedAt,
-            Items = c.Items.Select(i => new CommandItemResponse
+            Items = c.Items.Select(i => new CommandItemResponseDto
             {
                 Id = i.Id,
                 TicketItemId = i.TicketItemId,

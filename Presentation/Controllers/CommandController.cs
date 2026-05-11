@@ -1,11 +1,16 @@
 using Microsoft.AspNetCore.Mvc;
-using POS.API.Application.DTOs;
+using POS.API.Application.DTOs.Requests;
 using POS.API.Application.Interfaces;
 
 namespace POS.API.Presentation.Controllers;
 
+/// <summary>
+/// Endpoint INTERNO de administración. NO es parte del contrato público.
+/// Usar preferentemente /api/v1/pos/kds del PosKdsController.
+/// </summary>
 [ApiController]
 [Route("api/[controller]")]
+[ApiExplorerSettings(IgnoreApi = true)]
 public class CommandController : ControllerBase
 {
     private readonly ICommandService _commandService;
