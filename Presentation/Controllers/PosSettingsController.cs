@@ -7,6 +7,7 @@ namespace POS.API.Presentation.Controllers;
 
 [ApiController]
 [Route("api/v1/pos")]
+[ApiExplorerSettings(IgnoreApi = true)]
 public class PosSettingsController : ControllerBase
 {
     private readonly IPosSettingsService _service;

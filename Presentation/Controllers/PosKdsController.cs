@@ -8,6 +8,7 @@ namespace POS.API.Presentation.Controllers;
 [ApiController]
 [Route("api/v1/pos/kds")]
 [Authorize]
+[ApiExplorerSettings(IgnoreApi = true)]
 public class PosKdsController : ControllerBase
 {
     private readonly ICommandService _commandService;

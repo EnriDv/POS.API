@@ -6,6 +6,7 @@ namespace POS.API.Presentation.Controllers;
 
 [ApiController]
 [Route("api/v1/pos/dashboard")]
+[ApiExplorerSettings(IgnoreApi = true)]
 public class PosDashboardController : ControllerBase
 {
     private readonly IPosDashboardService _service;
